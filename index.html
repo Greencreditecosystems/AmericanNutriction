@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>América Nutrition — Diagnóstico Completo</title>
+<style>
+  * { box-sizing: border-box; margin:0; padding:0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: radial-gradient(circle at top, #0f1720, #05070a);
+    color: #E8EDF2;
+    padding: 30px 20px 60px;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+    min-height:100vh;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 {
+    text-align:center;
+    font-size: 26px;
+    color: #00E5FF;
+    letter-spacing:0.5px;
+    margin-bottom:4px;
+  }
+  .subtitle {
+    text-align:center;
+    color:#8A95A3;
+    font-size: 12px;
+    margin-bottom: 30px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  /* TABS */
+  .tabs {
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-bottom: 40px;
+    flex-wrap:wrap;
+    border-bottom:1px solid rgba(0,229,255,0.15);
+    padding-bottom: 0;
+  }
+  .tab-btn {
+    background:#11161c;
+    border:1px solid rgba(0,229,255,0.15);
+    border-bottom:none;
+    color:#8A95A3;
+    font-family: monospace;
+    font-size:12px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    padding:12px 24px;
+    border-radius:10px 10px 0 0;
+    cursor:pointer;
+    transition: all 0.2s;
+    position:relative;
+    top:1px;
+  }
+  .tab-btn:hover { color:#E8EDF2; }
+  .tab-btn.active {
+    background:#161c24;
+    color:#00E5FF;
+    border-color: rgba(0,229,255,0.4);
+    box-shadow: 0 -4px 14px rgba(0,229,255,0.08);
+  }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ===== TAB 1: DIAGNÓSTICO ===== */
+  .exec {
+    text-align:center;
+    max-width:760px;
+    margin:0 auto 40px;
+    color:#8A95A3;
+    font-size:14px;
+    line-height:1.6;
+  }
+  .exec strong { color:#E8EDF2; }
+
+  .score-bar {
+    display:flex;
+    justify-content:center;
+    gap:24px;
+    margin-bottom: 50px;
+    flex-wrap:wrap;
+  }
+  .score-card {
+    background:#11161c;
+    border:1px solid rgba(0,229,255,0.15);
+    border-radius:12px;
+    padding:18px 26px;
+    text-align:center;
+    min-width:150px;
+    position:relative;
+  }
+  .score-card::before {
+    content:"";
+    position:absolute; top:0; left:10%; right:10%; height:1px;
+    background: linear-gradient(90deg, transparent, #00E5FF, transparent);
+  }
+  .score-card .val { font-family: monospace; font-size:26px; font-weight:700; color:#FF4D6A; }
+  .score-card .val.orange { color:#FF8C42; }
+  .score-card .val.cyan { color:#00E5FF; }
+  .score-card .lbl { font-size:10px; color:#8A95A3; text-transform:uppercase; letter-spacing:1px; margin-top:4px; }
+
+  .section-label {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    font-family: monospace;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: #4A5568;
+    text-transform: uppercase;
+    margin: 44px 0 18px;
+  }
+  .section-label .num { color:#00E5FF; }
+  .section-label::after {
+    content:"";
+    flex:1;
+    height:1px;
+    background: rgba(0,229,255,0.15);
+  }
+
+  .compare-grid {
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .col-header {
+    font-family: monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:2px;
+    padding: 8px 0;
+    text-align:center;
+    border-radius:8px;
+    margin-bottom:10px;
+  }
+  .col-header.weak { background:rgba(255,77,106,0.1); color:#FF4D6A; border:1px solid rgba(255,77,106,0.3); }
+  .col-header.fix { background:rgba(0,255,135,0.1); color:#00FF87; border:1px solid rgba(0,255,135,0.3); }
+
+  .row {
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .card {
+    background:#11161c;
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:10px;
+    padding:16px 18px;
+    position:relative;
+    font-size:13px;
+    line-height:1.55;
+  }
+  .card.weak { border-left:3px solid #FF4D6A; }
+  .card.fix { border-left:3px solid #00FF87; }
+  .card .tag {
+    display:inline-block;
+    font-size:9px;
+    padding:2px 8px;
+    border-radius:6px;
+    margin-bottom:8px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    font-weight:700;
+  }
+  .tag-critical { background:rgba(255,77,106,0.15); color:#FF4D6A; }
+  .tag-warning { background:rgba(255,140,66,0.15); color:#FF8C42; }
+  .card .title { font-weight:700; color:#E8EDF2; margin-bottom:6px; font-size:14px; }
+  .card .num-highlight { color:#00E5FF; font-family:monospace; font-weight:700; }
+
+  .quickwin-box {
+    background: linear-gradient(135deg, rgba(0,229,255,0.08), transparent);
+    border:1px solid rgba(0,229,255,0.3);
+    border-radius:12px;
+    padding:24px 28px;
+    margin-top: 20px;
+    text-align:center;
+  }
+  .quickwin-box .big { font-size:24px; font-weight:700; color:#00E5FF; font-family:monospace; }
+  .quickwin-box .lbl { font-size:12px; color:#8A95A3; text-transform:uppercase; letter-spacing:1px; margin-top:4px; }
+
+  footer {
+    margin-top:60px;
+    text-align:center;
+    font-size:11px;
+    color:#4A5568;
+    line-height:1.8;
+    padding-bottom:20px;
+  }
+
+  /* ===== TAB 2: ORGANOGRAMA ===== */
+  .org {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:0;
+  }
+  .level {
+    display:flex;
+    justify-content:center;
+    gap:24px;
+    flex-wrap:wrap;
+    position:relative;
+    margin-bottom: 10px;
+  }
+  .connector {
+    width:2px;
+    height:30px;
+    background: rgba(0,229,255,0.3);
+    margin: 0 auto;
+  }
+  .hline {
+    height:2px;
+    background: rgba(0,229,255,0.2);
+    width: 80%;
+    max-width: 900px;
+    margin: 0 auto 10px;
+  }
+  .org-card {
+    background: #11161c;
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 10px;
+    padding: 14px 18px;
+    min-width: 170px;
+    text-align:center;
+    position:relative;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
+  .org-card::before {
+    content:"";
+    position:absolute;
+    top:0; left:10%; right:10%; height:1px;
+    background: linear-gradient(90deg, transparent, #00E5FF, transparent);
+  }
+  .org-card .name { font-weight:700; font-size:14px; color:#E8EDF2; }
+  .org-card .role { font-size:11px; color:#8A95A3; margin-top:4px; text-transform:uppercase; letter-spacing:0.5px; }
+  .org-card .extra { font-size:11px; color:#00FF87; margin-top:6px; font-family: monospace; }
+
+  .org-tag {
+    display:inline-block;
+    font-size:9px;
+    padding:2px 8px;
+    border-radius:6px;
+    margin-top:6px;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    font-weight:700;
+  }
+  .tag-socio { background:rgba(0,229,255,0.15); color:#00E5FF; border:1px solid rgba(0,229,255,0.4); }
+  .tag-dir { background:rgba(255,140,66,0.15); color:#FF8C42; border:1px solid rgba(255,140,66,0.4); }
+  .tag-pj { background:rgba(255,209,102,0.15); color:#FFD166; border:1px solid rgba(255,209,102,0.4); }
+  .tag-colab { background:rgba(0,255,135,0.12); color:#00FF87; border:1px solid rgba(0,255,135,0.4); }
+  .tag-com { background:rgba(255,77,106,0.12); color:#FF4D6A; border:1px solid rgba(255,77,106,0.4); }
+
+  .org-section-label {
+    text-align:center;
+    font-family: monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: #4A5568;
+    text-transform: uppercase;
+    margin: 36px 0 16px;
+  }
+
+  .cluster {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:14px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .cluster .org-card { min-width: 150px; }
+
+  .dept-group {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+  }
+  .dept-title {
+    font-size:11px;
+    color:#00E5FF;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    font-weight:700;
+    margin-bottom:2px;
+  }
+
+  /* ===== TAB 3: FLUXO FINANCEIRO ===== */
+  .flow {
+    max-width: 1000px;
+    margin: 0 auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .arrow {
+    width:2px;
+    height:26px;
+    background: rgba(0,229,255,0.3);
+    position:relative;
+  }
+  .arrow::after {
+    content:"▼";
+    position:absolute;
+    bottom:-10px; left:-6px;
+    color: rgba(0,229,255,0.6);
+    font-size:12px;
+  }
+  .stage {
+    width:100%;
+    background:#11161c;
+    border:1px solid rgba(0,229,255,0.15);
+    border-radius:12px;
+    padding:20px 24px;
+    position:relative;
+    box-shadow:0 4px 14px rgba(0,0,0,0.4);
+  }
+  .stage::before {
+    content:"";
+    position:absolute;
+    top:0; left:8%; right:8%; height:1px;
+    background: linear-gradient(90deg, transparent, #00E5FF, transparent);
+  }
+  .stage-label {
+    font-family: monospace;
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:#00E5FF;
+    margin-bottom:10px;
+  }
+  .stage-title {
+    font-size:17px;
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  .items {
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:8px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:6px;
+    padding:6px 12px;
+    font-size:12px;
+    color:#E8EDF2;
+  }
+  .rule {
+    margin-top:12px;
+    background: rgba(255,140,66,0.08);
+    border-left:3px solid #FF8C42;
+    border-radius:6px;
+    padding:10px 14px;
+    font-size:12px;
+    color:#FF8C42;
+  }
+  .rule.good {
+    background: rgba(0,255,135,0.08);
+    border-left:3px solid #00FF87;
+    color:#00FF87;
+  }
+  .rule.critical {
+    background: rgba(255,77,106,0.08);
+    border-left:3px solid #FF4D6A;
+    color:#FF4D6A;
+  }
+  .split {
+    display:flex;
+    gap:16px;
+    width:100%;
+  }
+  .split .stage { flex:1; }
+  .badge {
+    display:inline-block;
+    font-size:9px;
+    padding:2px 8px;
+    border-radius:6px;
+    margin-left:8px;
+    text-transform:uppercase;
+    font-weight:700;
+    vertical-align:middle;
+  }
+  .badge-new { background:rgba(0,229,255,0.15); color:#00E5FF; border:1px solid rgba(0,229,255,0.4); }
+  .caixa-final {
+    background: linear-gradient(135deg, rgba(0,229,255,0.1), transparent);
+    border: 1px solid #00E5FF;
+  }
+
+  @media (max-width: 800px) {
+    .compare-grid, .row, .split { grid-template-columns: 1fr; flex-direction:column; }
+    .tab-btn { padding:10px 14px; font-size:10px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>América Nutrition</h1>
+  <div class="subtitle">Diagnóstico Financeiro & Estrutural Completo</div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('diag')">Diagnóstico</button>
+    <button class="tab-btn" onclick="showTab('org')">Organograma</button>
+    <button class="tab-btn" onclick="showTab('fluxo')">Fluxo Financeiro</button>
+  </div>
+
+  <!-- ===================== TAB 1: DIAGNÓSTICO ===================== -->
+  <div id="diag" class="tab-content active">
+
+    <div class="exec">
+      Análise consolidada da estrutura organizacional e do fluxo financeiro com base nos relatórios de <strong>5 meses</strong> operacionais. O modelo de negócio é <strong>e-commerce dependente de tráfego pago e comissionamento pulverizado</strong>, com governança financeira ainda imatura frente ao volume de operação.
+    </div>
+
+    <div class="score-bar">
+      <div class="score-card"><div class="val">3/5</div><div class="lbl">Meses no Vermelho</div></div>
+      <div class="score-card orange"><div class="val">~40%</div><div class="lbl">Receita Consumida por Comissão + Tráfego</div></div>
+      <div class="score-card"><div class="val">0</div><div class="lbl">Trava de Governança Existente</div></div>
+      <div class="score-card cyan"><div class="val">17+</div><div class="lbl">Pessoas Comissionadas sem Head Comercial</div></div>
+    </div>
+
+    <div class="section-label"><span class="num">01</span><span>Estrutura de Gestão</span></div>
+    <div class="compare-grid">
+      <div class="col-header weak">Pontos Fracos</div>
+      <div class="col-header fix">Sugestões de Melhoria</div>
+    </div>
+
+    <div class="row">
+      <div class="card weak">
+        <span class="tag tag-critical">Crítico</span>
+        <div class="title">Sócios sem P&L definido</div>
+        4 sócios-diretores com pró-labore igual e funções sobrepostas em produção/institucional — ninguém é dono explícito de um resultado.
+      </div>
+      <div class="card fix">
+        <div class="title">1 sócio = 1 P&L</div>
+        Definir donos claros: Miguel (Supply/Produção), Tadeu (Institucional/Expansão), Geraldo e Ailton dividindo Comercial e Financeiro.
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card weak">
+        <span class="tag tag-critical">Crítico</span>
+        <div class="title">CFO informal</div>
+        Jaderson exerce função financeira central, mas está lançado apenas como "salário" — sem cargo, autoridade ou KPIs formais.
+      </div>
+      <div class="card fix">
+        <div class="title">Formalizar Controller/CFO</div>
+        Promover Jaderson a CFO com autoridade sobre fluxo de caixa, forecast mensal e aprovação de retiradas.
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card weak">
+        <span class="tag tag-warning">Atenção</span>
+        <div class="title">Tráfego pago sem accountability</div>
+        Paulo Ricardo recebe <span class="num-highlight">20% flat</span> sobre toda venda, sem reporte de CAC/ROAS — remuneração desconectada de performance.
+      </div>
+      <div class="card fix">
+        <div class="title">Criar Head de Performance</div>
+        Manter a remuneração, mas exigir dashboard mensal de CAC/ROAS por canal, reportado ao CFO.
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card weak">
+        <span class="tag tag-warning">Atenção</span>
+        <div class="title">Rede de afiliados sem gestor único</div>
+        Mais de <span class="num-highlight">17 pessoas</span> comissionadas soltas, sem meta, cota ou ranking de performance.
+      </div>
+      <div class="card fix">
+        <div class="title">Nomear Head Comercial</div>
+        Escolher entre os top performers (ex: Vivian ou Pedro Mello) para gerir a rede, definir metas e cortar quem não performa.
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card weak">
+        <span class="tag tag-warning">Atenção</span>
+        <div class="title">Stack tecnológico fragmentado</div>
+        Ferramentas duplicadas — Zapier + n8n, múltiplos CRMs (Kommo, Respond.io, Reportana, Nicochat, Devzapp) — retrabalho e assinatura redundante.
+      </div>
+      <div class="card fix">
+        <div class="title">Consolidar stack</div>
+        Head de Marketing assume gestão única de ferramentas, eliminando redundâncias e reduzindo custo fixo de SaaS.
+      </div>
+    </div>
+
+    <div class="section-label"><span class="num">02</span><span>Fluxo Financeiro</span></div>
+    <div class="compare-grid">
+      <div class="col-header weak">Pontos Fracos</div>
+      <div class="col-header fix">Sugestões de Melhoria</div>
+    </div>
+
+    <div class="row">
+      <div class="card weak">
+        <span class="tag tag-critical">Crítico</span>
+        <div class="title">Sem projeção de caixa</div>
+        Relatório é <strong>100% retrospectivo</strong> — os 3 meses de prejuízo (Jan -R$18,7k / Mar -R$17,2k / Mai -R$11,6k) só foram vistos depois de acontecer.
+      </div>
+      <div class="card fix">
+        <div class="title">Fluxo de caixa projetado</div>
+        CFO passa a gerar projeção de 30/60/90 dias, permitindo ação preventiva antes do mês fechar no vermelho.
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card weak">
+        <span class="tag tag-critical">Crítico</span>
+        <div class="title">Comissão paga mesmo em mês de prejuízo</div>
+        Comissões (20% Paulo + rede de afiliados) são calculadas sobre receita bruta, sem considerar se o mês teve margem positiva.
+      </div>
+      <div class="card fix">
+        <div class="title">Trava de margem</div>
+        Comissão só é liberada sobre receita líquida com margem de contribuição positiva no mês.
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card weak">
+        <span class="tag tag-critical">Crítico</span>
+        <div class="title">Retiradas fixas independente do resultado</div>
+        Pró-labore + Consórcio + Retirada Nulab saem integralmente todo mês, mesmo em mês de prejuízo — é o que mais sangra caixa em mês ruim.
+      </div>
+      <div class="card fix">
+        <div class="title">Teto de retirada com trava</div>
+        Consolidar em bloco único "Remuneração de Sócios" com teto pré-aprovado; reduzir proporcionalmente se margem do mês for negativa.
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card weak">
+        <span class="tag tag-warning">Atenção</span>
+        <div class="title">Marketing como custo fixo cego</div>
+        ~30% da receita média (R$61,8k) vai para marketing sem reporte de CAC por canal — paga-se a fatura sem cobrar eficiência.
+      </div>
+      <div class="card fix">
+        <div class="title">Rateio por performance</div>
+        Corte automático de canal com CAC acima do teto definido pelos sócios, reportado mensalmente.
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card weak">
+        <span class="tag tag-warning">Atenção</span>
+        <div class="title">Sem reserva de segurança</div>
+        Não existe fundo mínimo de caixa — qualquer mês ruim impacta diretamente a operação, sem colchão de proteção.
+      </div>
+      <div class="card fix">
+        <div class="title">Fundo de caixa mínimo</div>
+        Meta de 1x a despesa fixa mensal (~R$50k), acessado apenas com aprovação conjunta dos sócios.
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card weak">
+        <span class="tag tag-warning">Atenção</span>
+        <div class="title">Custo variável e fixo misturados</div>
+        Comissões, gateway e frete não são isolados por pedido — dificulta saber a margem real de cada venda.
+      </div>
+      <div class="card fix">
+        <div class="title">Separar custo variável de venda</div>
+        Calcular gateway + frete + comissão por pedido, com teto de % sobre a receita líquida.
+      </div>
+    </div>
+
+    <div class="section-label"><span class="num">03</span><span>Resumo de Impacto</span></div>
+    <div class="quickwin-box">
+      <div class="big">6 travas de governança inexistentes hoje</div>
+      <div class="lbl">Implementando CFO formal + trava de margem em comissões + teto de retirada, a empresa reduz risco de repetir os 3 meses de prejuízo dos últimos 5</div>
+    </div>
+
+    <footer>
+      Relatório gerado com base em 5 meses de dados operacionais (Jan–Mai 2026) · América Nutrition<br>
+      Diagnóstico consolidado de estrutura de gestão e fluxo financeiro · Documento de uso interno para tomada de decisão estratégica
+    </footer>
+
+  </div>
+
+  <!-- ===================== TAB 2: ORGANOGRAMA ===================== -->
+  <div id="org" class="tab-content">
+
+    <div class="org">
+
+      <div class="org-section-label">Sócios-Diretores</div>
+      <div class="level">
+        <div class="org-card">
+          <div class="name">TADEU HENRIQUE LEITE</div>
+          <div class="role">Sócio-Diretor</div>
+          <div class="extra">Pró-labore R$5.000/mês</div>
+          <span class="org-tag tag-dir">Institucional / Eventos</span>
+        </div>
+        <div class="org-card">
+          <div class="name">MIGUEL LEITE</div>
+          <div class="role">Sócio-Diretor</div>
+          <div class="extra">Pró-labore R$5.000/mês</div>
+          <span class="org-tag tag-dir">Produção / Sítio</span>
+        </div>
+        <div class="org-card">
+          <div class="name">GERALDO JORGE DA SILVA</div>
+          <div class="role">Sócio-Diretor</div>
+          <div class="extra">Pró-labore R$5.000/mês</div>
+          <span class="org-tag tag-dir">Direção Geral</span>
+        </div>
+        <div class="org-card">
+          <div class="name">AILTON</div>
+          <div class="role">Sócio-Diretor</div>
+          <div class="extra">Pró-labore R$5.000/mês</div>
+          <span class="org-tag tag-dir">Direção Geral</span>
+        </div>
+      </div>
+
+      <div class="connector"></div>
+      <div class="hline"></div>
+
+      <div class="org-section-label">Sócios Minoritários / Operação Estratégica</div>
+      <div class="level">
+        <div class="org-card">
+          <div class="name">JADERSON LUIZ PUCCI</div>
+          <div class="role">Sócio Minoritário</div>
+          <div class="extra">Salário + Retirada 1% (investimento 2024)</div>
+          <span class="org-tag tag-socio">Financeiro / Operações</span>
+        </div>
+        <div class="org-card">
+          <div class="name">PAULO RICARDO BARBOSA</div>
+          <div class="role">Sócio Minoritário</div>
+          <div class="extra">20% sobre todas as vendas</div>
+          <span class="org-tag tag-socio">Tráfego Pago</span>
+        </div>
+      </div>
+
+      <div class="connector"></div>
+      <div class="hline"></div>
+
+      <div class="org-section-label">Departamentos e Equipes</div>
+
+      <div class="cluster">
+
+        <div class="dept-group">
+          <div class="dept-title">Produção / Operações</div>
+          <div class="org-card">
+            <div class="name">EDJANE LOPES DE OLIVEIRA</div>
+            <div class="role">Colaboradora — Produção</div>
+            <span class="org-tag tag-colab">Salário Fixo</span>
+          </div>
+          <div class="org-card">
+            <div class="name">ALEX SANDRO RIBEIRO</div>
+            <div class="role">Diarista — Produção</div>
+            <span class="org-tag tag-colab">Diária</span>
+          </div>
+        </div>
+
+        <div class="dept-group">
+          <div class="dept-title">Administrativo / Financeiro</div>
+          <div class="org-card">
+            <div class="name">ARIANE BEATRIZ L. CHAGAS</div>
+            <div class="role">Colaboradora — Administrativo</div>
+            <span class="org-tag tag-colab">Salário Fixo</span>
+          </div>
+          <div class="org-card">
+            <div class="name">KAROLYN BASTOS DE ALMEIDA</div>
+            <div class="role">Colaboradora — Atendimento/SAC</div>
+            <span class="org-tag tag-colab">Salário Fixo</span>
+          </div>
+        </div>
+
+        <div class="dept-group">
+          <div class="dept-title">Marketing</div>
+          <div class="org-card">
+            <div class="name">IESNEY SANTOS</div>
+            <div class="role">Gestão de Marketing</div>
+            <span class="org-tag tag-pj">PJ Mensalista</span>
+          </div>
+          <div class="org-card">
+            <div class="name">MOTION BRAND</div>
+            <div class="role">Agência de Design/Criativos</div>
+            <span class="org-tag tag-pj">PJ Terceirizado</span>
+          </div>
+          <div class="org-card">
+            <div class="name">HOOP PERFORMANCE</div>
+            <div class="role">Vídeos / Automação / IA</div>
+            <span class="org-tag tag-pj">PJ Terceirizado</span>
+          </div>
+        </div>
+
+        <div class="dept-group">
+          <div class="dept-title">Consultoria</div>
+          <div class="org-card">
+            <div class="name">GISELI DOS SANTOS (QUALIVITA)</div>
+            <div class="role">Consultora Nutricional</div>
+            <span class="org-tag tag-com">Mensalidade + Comissão por Indicação</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="connector"></div>
+      <div class="hline"></div>
+
+      <div class="org-section-label">Rede de Vendedores / Afiliados Comissionados</div>
+      <div class="cluster">
+        <div class="org-card"><div class="name">VIVIAN FORTUNATO</div><span class="org-tag tag-com">Comissionada</span></div>
+        <div class="org-card"><div class="name">PEDRO MELLO</div><span class="org-tag tag-com">Comissionado</span></div>
+        <div class="org-card"><div class="name">KARIN BROCHI</div><span class="org-tag tag-com">Comissionada</span></div>
+        <div class="org-card"><div class="name">DENISE DE SOUZA FAVARO</div><span class="org-tag tag-com">Comissionada</span></div>
+        <div class="org-card"><div class="name">HELVIO KOZERA</div><span class="org-tag tag-com">Comissionado</span></div>
+        <div class="org-card"><div class="name">SONIA TEREZINHA RIBAS</div><span class="org-tag tag-com">Comissionada</span></div>
+        <div class="org-card"><div class="name">WILSON ALVES DE OLIVEIRA</div><span class="org-tag tag-com">Comissionado</span></div>
+        <div class="org-card"><div class="name">DAYSE SOUZA DO CARMO</div><span class="org-tag tag-com">Comissionada</span></div>
+        <div class="org-card"><div class="name">EVILAZIO VITOR SILVA</div><span class="org-tag tag-com">Comissionado</span></div>
+        <div class="org-card"><div class="name">GLORIA GARCIA DOS SANTOS</div><span class="org-tag tag-com">Comissionada</span></div>
+        <div class="org-card"><div class="name">SAULO DE TARSO FRANCA</div><span class="org-tag tag-com">Comissionado</span></div>
+        <div class="org-card"><div class="name">BRENDA PADILHA</div><span class="org-tag tag-com">Comissionada</span></div>
+        <div class="org-card"><div class="name">SADI DE OLIVEIRA</div><span class="org-tag tag-com">Comissionado</span></div>
+        <div class="org-card"><div class="name">ALBERTO F. NASCIMENTO</div><span class="org-tag tag-com">Comissionado</span></div>
+        <div class="org-card"><div class="name">RICARDO CELSO DE OLIVEIRA</div><span class="org-tag tag-com">Comissionado</span></div>
+        <div class="org-card"><div class="name">MURILO DE ALMEIDA NALIN</div><span class="org-tag tag-com">Comissionado</span></div>
+        <div class="org-card"><div class="name">IVANNA GOMES V. ROCHA</div><span class="org-tag tag-com">Telemarketing</span></div>
+      </div>
+
+      <div class="connector"></div>
+      <div class="hline"></div>
+
+      <div class="org-section-label">Fornecedores / Serviços PJ</div>
+      <div class="cluster">
+        <div class="org-card"><div class="name">CONTABILIZEI</div><span class="org-tag tag-pj">Contabilidade</span></div>
+        <div class="org-card"><div class="name">ROCHA FORTE SERVIÇOS</div><span class="org-tag tag-pj">Alimentação/Refeições</span></div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ===================== TAB 3: FLUXO FINANCEIRO ===================== -->
+  <div id="fluxo" class="tab-content">
+
+    <div class="flow">
+
+      <div class="stage">
+        <div class="stage-label">01 · Entrada</div>
+        <div class="stage-title">Receita Bruta de Vendas Online</div>
+        <div class="items">
+          <span class="chip">Vendas site/loja</span>
+          <span class="chip">Vendas via afiliados</span>
+          <span class="chip">Vendas via tráfego pago</span>
+        </div>
+        <div class="rule good">Reportar receita por canal de origem (orgânico / pago / afiliado) — hoje tudo entra como bloco único</div>
+      </div>
+
+      <div class="arrow"></div>
+
+      <div class="stage">
+        <div class="stage-label">02 · Custos Variáveis de Venda</div>
+        <div class="stage-title">Deduções Diretas por Pedido</div>
+        <div class="items">
+          <span class="chip">Gateway de pagamento</span>
+          <span class="chip">Frete</span>
+          <span class="chip">Comissão Paulo Ricardo (20%)</span>
+          <span class="chip">Comissão rede de afiliados</span>
+          <span class="chip">Comissão Giseli (indicação)</span>
+        </div>
+        <div class="rule critical">Trava proposta: comissões só são pagas sobre receita <strong>líquida de margem positiva</strong> do mês, nunca sobre bruto em mês de prejuízo <span class="badge badge-new">novo</span></div>
+      </div>
+
+      <div class="arrow"></div>
+
+      <div class="stage" style="border-color:rgba(0,255,135,0.3);">
+        <div class="stage-label">03 · Resultado</div>
+        <div class="stage-title">Margem de Contribuição</div>
+        <div class="rule good">= Receita Bruta – Custos Variáveis. Deve ser calculada e revisada mensalmente pelo CFO antes de qualquer retirada <span class="badge badge-new">novo</span></div>
+      </div>
+
+      <div class="arrow"></div>
+
+      <div class="split">
+        <div class="stage">
+          <div class="stage-label">04A · Custo Fixo Operacional</div>
+          <div class="stage-title">Time & Estrutura</div>
+          <div class="items">
+            <span class="chip">Salários CLT</span>
+            <span class="chip">Diaristas</span>
+            <span class="chip">Contabilidade</span>
+            <span class="chip">Alimentação/Serviços</span>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="stage-label">04B · Custo Fixo de Marketing</div>
+          <div class="stage-title">Tráfego & Ferramentas</div>
+          <div class="items">
+            <span class="chip">Meta/Google Ads</span>
+            <span class="chip">Agências PJ (Motion/Hoop)</span>
+            <span class="chip">Stack (Kommo/Reportana/etc)</span>
+          </div>
+          <div class="rule critical">Consolidar ferramentas duplicadas (Zapier+n8n, múltiplos CRMs) — desperdício de assinatura recorrente <span class="badge badge-new">novo</span></div>
+        </div>
+      </div>
+
+      <div class="arrow"></div>
+
+      <div class="stage">
+        <div class="stage-label">05 · Controle de Performance</div>
+        <div class="stage-title">Head de Performance reporta CAC/ROAS ao CFO</div>
+        <div class="rule good">Corte automático de canal com CAC acima do teto definido pelos sócios <span class="badge badge-new">novo</span></div>
+      </div>
+
+      <div class="arrow"></div>
+
+      <div class="stage">
+        <div class="stage-label">06 · Remuneração de Sócios</div>
+        <div class="stage-title">Bloco Único de Retiradas</div>
+        <div class="items">
+          <span class="chip">Pró-labore (4 sócios)</span>
+          <span class="chip">Retirada investimento Jaderson (1%)</span>
+          <span class="chip">Consórcio</span>
+        </div>
+        <div class="rule critical">Trava proposta: teto mensal pré-aprovado. Se margem de contribuição do mês for negativa, retirada é reduzida proporcionalmente — não sai "cheia" mesmo em mês ruim <span class="badge badge-new">novo</span></div>
+      </div>
+
+      <div class="arrow"></div>
+
+      <div class="stage">
+        <div class="stage-label">07 · Reserva de Segurança</div>
+        <div class="stage-title">Fundo de Caixa Mínimo</div>
+        <div class="rule good">Meta: 1x a despesa fixa mensal (~R$50k). Só é acessado com aprovação conjunta dos sócios <span class="badge badge-new">novo</span></div>
+      </div>
+
+      <div class="arrow"></div>
+
+      <div class="stage caixa-final">
+        <div class="stage-label">08 · Resultado Final</div>
+        <div class="stage-title" style="color:#00E5FF;">Caixa Líquido do Mês</div>
+        <div class="rule good">Reportado pelo CFO com projeção de 30/60/90 dias — não apenas número retrospectivo <span class="badge badge-new">novo</span></div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+</script>
+
+</body>
+</html>
